@@ -1,4 +1,4 @@
-package com.example.screenlock
+package io.github.bagau.screenlock
 
 import android.app.Activity
 import android.os.Bundle
