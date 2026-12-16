@@ -17,13 +17,26 @@ android {
 
     signingConfigs {
         create("release") {
+            val isReleaseTask = gradle.startParameter.taskNames.any {
+                it.contains("Release", ignoreCase = true)
+            }
             val keystorePath = System.getenv("KEYSTORE_PATH")
+            val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+            val alias = System.getenv("KEY_ALIAS")
+            val keyPass = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+                ?: keystorePassword
+
+            if (isReleaseTask) {
+                require(!keystorePath.isNullOrBlank()) { "KEYSTORE_PATH is required for release builds" }
+                require(!keystorePassword.isNullOrBlank()) { "KEYSTORE_PASSWORD is required for release builds" }
+                require(!alias.isNullOrBlank()) { "KEY_ALIAS is required for release builds" }
+            }
+
             if (!keystorePath.isNullOrBlank()) {
                 storeFile = file(keystorePath)
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
-                    ?: System.getenv("KEYSTORE_PASSWORD")
+                storePassword = keystorePassword
+                keyAlias = alias
+                keyPassword = keyPass
             }
         }
     }
