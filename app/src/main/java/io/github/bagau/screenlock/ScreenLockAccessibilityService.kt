@@ -24,12 +24,12 @@ class ScreenLockAccessibilityService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        ScreenLockManager.clearActiveService(this)
+        ScreenLockManager.onServiceUnbound(applicationContext, this)
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
-        ScreenLockManager.clearActiveService(this)
+        ScreenLockManager.onServiceUnbound(applicationContext, this)
         super.onDestroy()
     }
 

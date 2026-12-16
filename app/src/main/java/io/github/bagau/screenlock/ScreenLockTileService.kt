@@ -6,26 +6,25 @@ import android.service.quicksettings.TileService
 class ScreenLockTileService : TileService() {
     override fun onTileAdded() {
         super.onTileAdded()
-        updateTileState()
+        ensureInactiveState()
     }
 
     override fun onStartListening() {
         super.onStartListening()
-        updateTileState()
+        ensureInactiveState()
     }
 
     override fun onClick() {
         super.onClick()
         if (isLocked) return
         ScreenLockManager.lockScreen(this)
-        updateTileState()
+        ensureInactiveState()
     }
 
-    private fun updateTileState() {
+    private fun ensureInactiveState() {
         val tile = qsTile ?: return
-        val targetState = if (isLocked) Tile.STATE_UNAVAILABLE else Tile.STATE_INACTIVE
-        if (tile.state != targetState) {
-            tile.state = targetState
+        if (tile.state != Tile.STATE_INACTIVE) {
+            tile.state = Tile.STATE_INACTIVE
             tile.updateTile()
         }
     }

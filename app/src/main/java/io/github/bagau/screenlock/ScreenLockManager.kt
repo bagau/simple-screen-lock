@@ -15,7 +15,6 @@ import java.lang.ref.WeakReference
 
 object ScreenLockManager {
     private const val FALLBACK_TIMEOUT_MS = 1500L
-    private const val POST_DISABLE_CLEANUP_MS = 400L
     private const val LOCK_REQUEST_TTL_MS = 3000L
     private const val LOCK_COOLDOWN_MS = 1500L
 
@@ -73,7 +72,12 @@ object ScreenLockManager {
 
     fun onServiceDisabled(context: Context, service: ScreenLockAccessibilityService) {
         clearActiveService(service)
-        scheduleCleanup(context.applicationContext, POST_DISABLE_CLEANUP_MS)
+        scheduleCleanup(context.applicationContext, FALLBACK_TIMEOUT_MS)
+    }
+
+    fun onServiceUnbound(context: Context, service: ScreenLockAccessibilityService) {
+        clearActiveService(service)
+        cleanupService(context.applicationContext)
     }
 
     fun consumeLockRequest(): Boolean {
