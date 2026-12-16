@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Simple screen lock</string>
+    <string name="tile_label">Lock screen</string>
+    <string name="accessibility_service_description">Locks the screen immediately and disables itself.</string>
+</resources>
