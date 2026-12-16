@@ -38,7 +38,9 @@ class ScreenLockAccessibilityService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     private fun performLock() {
-        if (!performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)) {
+        if (!performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) &&
+            !ScreenLockManager.isDeviceLocked(applicationContext)
+        ) {
             Toast.makeText(applicationContext, "Could not lock screen", Toast.LENGTH_SHORT).show()
         }
     }

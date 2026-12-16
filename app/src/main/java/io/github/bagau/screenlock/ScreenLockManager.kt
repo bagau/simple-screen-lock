@@ -32,17 +32,19 @@ object ScreenLockManager {
 
     fun lockScreen(context: Context) {
         val appContext = context.applicationContext
-        if (isAlreadyLockedOrOff(appContext)) return
+        if (isScreenOff(appContext)) return
+
+        if (!hasWriteSecureSettings(appContext)) {
+            if (!isDeviceLocked(appContext)) {
+                val command = "adb shell pm grant ${appContext.packageName} android.permission.WRITE_SECURE_SETTINGS"
+                Toast.makeText(appContext, "Run via ADB:\n$command", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
 
         val now = SystemClock.elapsedRealtime()
         if (lastLockAttemptMs != 0L && (now - lastLockAttemptMs) < LOCK_COOLDOWN_MS) return
         lastLockAttemptMs = now
-
-        if (!hasWriteSecureSettings(appContext)) {
-            val command = "adb shell pm grant ${appContext.packageName} android.permission.WRITE_SECURE_SETTINGS"
-            Toast.makeText(appContext, "Run via ADB:\n$command", Toast.LENGTH_LONG).show()
-            return
-        }
 
         val service = activeService?.get()
         if (service != null) {
@@ -91,10 +93,14 @@ object ScreenLockManager {
         cleanupRunnable = null
     }
 
-    private fun isAlreadyLockedOrOff(context: Context): Boolean {
-        val keyguardManager = context.getSystemService(KeyguardManager::class.java)
+    private fun isScreenOff(context: Context): Boolean {
         val powerManager = context.getSystemService(PowerManager::class.java)
-        return (keyguardManager?.isDeviceLocked == true) || (powerManager?.isInteractive == false)
+        return powerManager?.isInteractive == false
+    }
+
+    fun isDeviceLocked(context: Context): Boolean {
+        val keyguardManager = context.getSystemService(KeyguardManager::class.java)
+        return keyguardManager?.isDeviceLocked == true
     }
 
     private fun cleanupService(context: Context) {
@@ -162,11 +168,13 @@ object ScreenLockManager {
             )
             true
         } catch (_: SecurityException) {
-            Toast.makeText(
-                context,
-                "Permission error: re-grant WRITE_SECURE_SETTINGS via ADB",
-                Toast.LENGTH_LONG
-            ).show()
+            if (!isDeviceLocked(context)) {
+                Toast.makeText(
+                    context,
+                    "Permission error: re-grant WRITE_SECURE_SETTINGS via ADB",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
             false
         }
     }
