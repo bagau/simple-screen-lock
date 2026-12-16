@@ -16,7 +16,6 @@ class ScreenLockTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        if (isLocked) return
         ScreenLockManager.lockScreen(this)
         ensureInactiveState()
     }

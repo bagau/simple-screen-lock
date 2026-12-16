@@ -94,7 +94,7 @@ object ScreenLockManager {
     private fun isAlreadyLockedOrOff(context: Context): Boolean {
         val keyguardManager = context.getSystemService(KeyguardManager::class.java)
         val powerManager = context.getSystemService(PowerManager::class.java)
-        return (keyguardManager?.isKeyguardLocked == true) || (powerManager?.isInteractive == false)
+        return (keyguardManager?.isDeviceLocked == true) || (powerManager?.isInteractive == false)
     }
 
     private fun cleanupService(context: Context) {
